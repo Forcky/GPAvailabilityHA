@@ -50,4 +50,5 @@ CI (`.github/workflows/validate.yml`) runs HACS, hassfest and pytest. hassfest r
 - HotDoc returns HTTP 500 for `time_slots` ranges much over 7 days, and marks every reason `bookable: false` for non-browser clients. Don't filter on `bookable`.
 - Be polite to the booking sites: personal, read-only, low-rate. Don't lower HotDoc's minimum interval, and don't disguise the User-Agent as a browser.
 - The Any-doctor watch at a busy practice has hundreds of qualifying slots. Keep it muted by default, with a short default cutoff.
+- Never unpack a `DeviceInfo` with `**`: it is a dataclass from HA 2026.12 and unpacking it stops working in 2027.12 (issue #13). For `device_registry.async_get_or_create`, unpack `entity.practice_device_fields()`, a plain dict.
 - Automatic booking was researched and dropped: EasyVisit bookings carry a reCAPTCHA v3 token, and HotDoc only accepts its own web app's headers. Don't re-propose it without new facts (API.md, "Booking research"). HotDoc alerts carry per-slot Book links instead.
