@@ -15,7 +15,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import CONF_PROVIDER, DOMAIN
 from .coordinator import GpAvailabilityCoordinator
-from .entity import practice_device
+from .entity import practice_device_fields
 from .providers import PROVIDERS
 
 PLATFORMS = [
@@ -48,7 +48,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: GpAvailabilityConfigEntr
     # Doctor devices hang off the practice device, so it must exist first.
     registry = dr.async_get(hass)
     coordinator.practice_device_id = registry.async_get_or_create(
-        config_entry_id=entry.entry_id, **practice_device(coordinator)
+        config_entry_id=entry.entry_id, **practice_device_fields(coordinator)
     ).id
 
     # Drop devices for doctors no longer watched (removed in the options flow).

@@ -1,6 +1,8 @@
 """Base entity: one device per watched doctor, under a practice device."""
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -8,16 +10,27 @@ from .const import ANY_DOCTOR, DOMAIN
 from .coordinator import GpAvailabilityCoordinator
 
 
-def practice_device(coordinator: GpAvailabilityCoordinator) -> DeviceInfo:
+def practice_device_fields(coordinator: GpAvailabilityCoordinator) -> dict[str, Any]:
+    """The practice device's fields as a plain dict.
+
+    A plain dict because `device_registry.async_get_or_create` takes them as
+    keyword arguments, and unpacking a DeviceInfo with `**` is deprecated since
+    Home Assistant 2026.12 (DeviceInfo became a dataclass) and stops working in
+    2027.12. A dict unpacks on every version this integration supports.
+    """
     entry = coordinator.config_entry
-    return DeviceInfo(
-        identifiers={(DOMAIN, entry.entry_id)},
-        name=coordinator.practice_name or entry.title,
-        manufacturer=coordinator.provider.name,
-        model=entry.title,
-        entry_type=DeviceEntryType.SERVICE,
-        configuration_url=coordinator.booking_url,
-    )
+    return {
+        "identifiers": {(DOMAIN, entry.entry_id)},
+        "name": coordinator.practice_name or entry.title,
+        "manufacturer": coordinator.provider.name,
+        "model": entry.title,
+        "entry_type": DeviceEntryType.SERVICE,
+        "configuration_url": coordinator.booking_url,
+    }
+
+
+def practice_device(coordinator: GpAvailabilityCoordinator) -> DeviceInfo:
+    return DeviceInfo(**practice_device_fields(coordinator))
 
 
 class GpAvailabilityWatchEntity(CoordinatorEntity[GpAvailabilityCoordinator]):

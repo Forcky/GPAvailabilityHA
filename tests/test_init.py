@@ -12,6 +12,7 @@ from pytest_homeassistant_custom_component.common import (
 )
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 
 from custom_components.gp_availability.const import (
     ANY_DOCTOR,
@@ -437,3 +438,21 @@ async def test_hotdoc_alert_opens_the_slot(hass: HomeAssistant, hotdoc, freezer)
     assert data["clickAction"] == data["url"] == link
     assert data["actions"] == [{"action": "URI", "title": "Book Tue 6 Oct 09:00", "uri": link}]
     assert events[0].data["new_slots"][0]["booking_url"] == link
+
+
+async def test_practice_device_registered_without_deviceinfo_unpacking(
+    hass: HomeAssistant, setup, caplog
+):
+    """The practice device is created from plain fields (issue #13).
+
+    Unpacking a DeviceInfo with ** is deprecated from Home Assistant 2026.12 and
+    stops working in 2027.12; on those versions HA logs a frame warning naming
+    DeviceInfo during setup.
+    """
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    device = dr.async_get(hass).async_get(entry.runtime_data.practice_device_id)
+    assert device is not None
+    assert (DOMAIN, entry.entry_id) in device.identifiers
+    assert device.entry_type is dr.DeviceEntryType.SERVICE
+    setup_log = " ".join(r.getMessage() for r in caplog.get_records("setup"))
+    assert "DeviceInfo" not in setup_log
