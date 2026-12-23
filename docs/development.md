@@ -44,13 +44,13 @@ The APIs are described in [API.md](../API.md).
 The tests use [`pytest-homeassistant-custom-component`](https://github.com/MatthewFlamm/pytest-homeassistant-custom-component), which runs a real Home Assistant core. **It needs Linux or macOS**, because HA imports `fcntl`. On Windows, use WSL or Docker:
 
 ```bash
-uv venv -p 3.14 .venv && source .venv/bin/activate   # or: python3.14 -m venv .venv
-pip install -r requirements_test.txt
+uv venv --seed -p 3.14 .venv && source .venv/bin/activate   # or: python3.14 -m venv .venv
+sh scripts/install_test_deps.sh
 pytest -q
 
 # or, with only Docker:
 docker run --rm -v "$PWD:/src:ro" python:3.14-slim sh -c \
-  'cp -r /src /w && cd /w && pip install -q -r requirements_test.txt && python -m pytest -q'
+  'cp -r /src /w && cd /w && sh scripts/install_test_deps.sh && python -m pytest -q'
 ```
 
 | File | Covers |
