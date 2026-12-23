@@ -32,7 +32,7 @@ The tests need Linux or macOS, because HA imports `fcntl`. On Windows, run them 
 
 ```bash
 docker run --rm -v "<repo>:/src:ro" python:3.14-slim sh -c \
-  'cp -r /src /w && cd /w && pip install -q -r requirements_test.txt && python -m pytest -q -p no:cacheprovider'
+  'cp -r /src /w && cd /w && sh scripts/install_test_deps.sh && python -m pytest -q -p no:cacheprovider'
 ```
 
 - `tests/test_slots.py` covers the pure logic.
